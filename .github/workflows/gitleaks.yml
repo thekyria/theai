@@ -1,7 +1,13 @@
 name: Secret scanning
 
-# Scans for leaked secrets (OSPS-BR-07.01): pushes and pull requests scan
-# their new commits; the weekly and manual runs scan the full history.
+# Scans for leaked secrets (OSPS-BR-07.01): pull requests scan every commit
+# between base and head, pushes scan their new commits, and the weekly and
+# manual runs scan the full history.
+#
+# This runs the gitleaks CLI directly rather than gitleaks/gitleaks-action:
+# the action (v2.3.9) scans PRs with `--first-parent --no-merges` and only
+# the first 30 PR commits. `-m` below also scans each merge commit's diff,
+# so a secret added while resolving a merge is caught.
 on:
   push:
     branches:
@@ -15,7 +21,11 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+
+env:
+  # Same version as the pre-commit hook.
+  GITLEAKS_VERSION: "8.28.0"
+  GITLEAKS_SHA256: "a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb"
 
 jobs:
   gitleaks:
@@ -23,14 +33,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Run gitleaks
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+      - name: Install gitleaks
+        run: |
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  ${tarball}" | sha256sum -c -
+          tar xzf "${tarball}" gitleaks
+          ./gitleaks version
+
+      - name: Scan
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Same version as the pre-commit hook.
-          GITLEAKS_VERSION: "8.28.0"
-          GITLEAKS_ENABLE_COMMENTS: "false"
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          case "$EVENT" in
+            pull_request)
+              range="${PR_BASE}..${PR_HEAD}" ;;
+            push)
+              if [ -n "$PUSH_BEFORE" ] && ! [[ "$PUSH_BEFORE" =~ ^0+$ ]] \
+                && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+                range="${PUSH_BEFORE}..${PUSH_AFTER}"
+              else
+                range=""  # new branch or rewritten history: scan everything
+              fi ;;
+            *)
+              range="" ;;
+          esac
+          echo "Scanning: ${range:-full history}"
+          ./gitleaks git --redact --verbose --log-opts="-m ${range}" .

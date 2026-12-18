@@ -35,7 +35,8 @@ jobs:
           cache: pip
           cache-dependency-path: reviewer/requirements.txt
 
-      - run: pip install -r requirements.txt ruff
+      # Keep the Ruff version equal to the rev in .pre-commit-config.yaml.
+      - run: pip install -r requirements.txt ruff==0.17.8
 
       - name: Ruff
         run: ruff check . && ruff format --check .
