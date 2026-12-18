@@ -27,7 +27,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
-
 from consolidate import consolidate, format_comment
 from github_api import GitHub
 from llm import Foundry, ModelSpec, parse_json
@@ -223,6 +222,15 @@ async def debate_one(foundry: Foundry, model: ModelSpec, pr_text: str, items: li
     return parse_json(reply).get("responses", [])
 
 
+def _debate_items(model: str, rnd: int, contested: list[Cluster]) -> list[Cluster]:
+    """Which contested issues a model is asked about in a given round."""
+    if rnd == 1:
+        # models that did not raise it, or rated it differently
+        return [c for c in contested if model not in c.votes or len({v["severity"] for v in c.votes.values()}) > 1]
+    # later rounds: only issues with both supporters and objectors, among those who voted
+    return [c for c in contested if c.objectors() and c.supporters() and model in c.votes]
+
+
 async def debate(foundry: Foundry, cfg: Config, pr_text: str, clusters: list[Cluster], ok: list[ModelSpec]):
     names = [m.name for m in ok]
     for rnd in range(1, cfg.debate_rounds + 1):
@@ -232,24 +240,13 @@ async def debate(foundry: Foundry, cfg: Config, pr_text: str, clusters: list[Clu
         if not contested:
             return
 
-        def items_for(m: ModelSpec) -> list[Cluster]:
-            if rnd == 1:
-                # models that did not raise it, or rated it differently
-                return [
-                    c
-                    for c in contested
-                    if m.name not in c.votes or len({v["severity"] for v in c.votes.values()}) > 1
-                ]
-            # later rounds: only issues with both supporters and objectors, among those who voted
-            return [c for c in contested if c.objectors() and c.supporters() and m.name in c.votes]
-
-        jobs = {m.name: items_for(m) for m in ok}
+        jobs = {m.name: _debate_items(m.name, rnd, contested) for m in ok}
         results = await asyncio.gather(
             *(debate_one(foundry, m, pr_text, jobs[m.name]) for m in ok if jobs[m.name]),
             return_exceptions=True,
         )
         by_id = {c.id: c for c in clusters}
-        for m, res in zip([m for m in ok if jobs[m.name]], results):
+        for m, res in zip([m for m in ok if jobs[m.name]], results, strict=True):
             if isinstance(res, Exception):
                 print(f"debate round {rnd}: {m.name} failed: {res}", file=sys.stderr)
                 continue
@@ -268,11 +265,9 @@ async def debate(foundry: Foundry, cfg: Config, pr_text: str, clusters: list[Clu
 async def run_pipeline(foundry: Foundry, cfg: Config, pr_text: str) -> tuple[dict, list[str], list[str]]:
     """Returns (consolidated result, models that answered, notes)."""
     notes: list[str] = []
-    results = await asyncio.gather(
-        *(review_one(foundry, m, pr_text) for m in cfg.reviewers), return_exceptions=True
-    )
+    results = await asyncio.gather(*(review_one(foundry, m, pr_text) for m in cfg.reviewers), return_exceptions=True)
     per_model, ok = {}, []
-    for m, res in zip(cfg.reviewers, results):
+    for m, res in zip(cfg.reviewers, results, strict=True):
         if isinstance(res, Exception):
             notes.append(f"{m.name} did not return a review ({type(res).__name__}).")
             print(f"{m.name} failed: {res!r}", file=sys.stderr)

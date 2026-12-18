@@ -1,0 +1,61 @@
+# Install with `pre-commit install`; run on everything with
+# `pre-commit run --all-files`.
+repos:
+  # General file checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: check-merge-conflict
+      - id: debug-statements
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+
+  # Secret scanning (OSPS-BR-07.01). The repo is public: this matters here.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.28.0
+    hooks:
+      - id: gitleaks
+
+  # No binary artifacts (OSPS-QA-05.01 / OSPS-QA-05.02). Keep in sync with
+  # .github/workflows/binary-artifacts.yml.
+  - repo: local
+    hooks:
+      - id: no-binary-files
+        name: forbid binary files
+        language: fail
+        entry: 'Binary files are not allowed in this repository'
+        types: [binary]
+
+  # Python lint and format (config in ruff.toml)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: ['--fix']
+      - id: ruff-format
+
+  # Terraform format (needs terraform on PATH)
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.110.0
+    hooks:
+      - id: terraform_fmt
+
+  # Workflow linting
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  # Spell checking
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        args: ['--config=.codespellrc']

@@ -1,0 +1,5 @@
+[codespell]
+skip = .git,.terraform,.terraform.lock.hcl,.venv,venv
+check-filenames =
+check-hidden =
+ignore-words-list = theai
