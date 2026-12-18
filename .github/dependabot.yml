@@ -1,0 +1,51 @@
+version: 2
+
+updates:
+  # Keep GitHub Actions up to date (they are pinned to commit SHAs).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "UTC"
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencies"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "pip"
+    directory: "/reviewer"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "UTC"
+    commit-message:
+      prefix: "deps"
+    labels:
+      - "dependencies"
+    groups:
+      python:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "terraform"
+    directory: "/reviewer/infra"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "UTC"
+    commit-message:
+      prefix: "infra"
+    labels:
+      - "dependencies"
+    groups:
+      terraform:
+        patterns:
+          - "*"

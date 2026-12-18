@@ -73,7 +73,7 @@ def _loc(item: dict) -> str:
 def format_comment(result: dict, models: list[str], notes: list[str]) -> str:
     findings = sorted(
         result.get("findings") or [],
-        key=lambda f: (SEVERITIES.index(f.get("severity")) if f.get("severity") in SEVERITIES else 9),
+        key=lambda f: SEVERITIES.index(f.get("severity")) if f.get("severity") in SEVERITIES else 9,
     )
     total = len(models)
     out = ["## Multi-model PR review", ""]

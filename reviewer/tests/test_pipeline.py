@@ -1,5 +1,5 @@
 """Offline tests: no Azure or GitHub calls. Run from reviewer/:
-    python -m unittest discover tests
+python -m unittest discover tests
 """
 
 import asyncio
@@ -37,16 +37,30 @@ class FakeFoundry:
         if "consolidate" in system:
             if self.judge_fails:
                 raise RuntimeError("judge down")
-            return json.dumps({"summary": "One real issue.", "findings": [
-                {"file": "a.py", "line": 3, "severity": "critical",
-                 "description": "eval on user input", "models": ["A", "B"]}],
-                "disagreements": []})
+            return json.dumps(
+                {
+                    "summary": "One real issue.",
+                    "findings": [
+                        {
+                            "file": "a.py",
+                            "line": 3,
+                            "severity": "critical",
+                            "description": "eval on user input",
+                            "models": ["A", "B"],
+                        }
+                    ],
+                    "disagreements": [],
+                }
+            )
         if "Other reviewers raised" in system:
-            return json.dumps({"responses": [{"id": "C1", "verdict": "agree", "severity": "critical", "reason": "yes"}]})
+            return json.dumps(
+                {"responses": [{"id": "C1", "verdict": "agree", "severity": "critical", "reason": "yes"}]}
+            )
         if model.name == "C":
             raise TimeoutError()
         if model.name == "A":
-            return '```json\n{"findings": [{"file": "a.py", "line": 3, "severity": "critical", "description": "eval @team"}]}\n```'
+            finding = {"file": "a.py", "line": 3, "severity": "critical", "description": "eval @team"}
+            return "```json\n" + json.dumps({"findings": [finding]}) + "\n```"
         return '{"findings": [{"file": "./a.py", "line": 4, "severity": "major", "description": "unsafe eval"}]}'
 
 
@@ -70,8 +84,12 @@ class Tests(unittest.TestCase):
         self.assertIn("     -x = 1", out)
 
     def test_build_diff_ignores_and_limits(self):
-        files = [{"filename": "uv.lock", "patch": PATCH}, {"filename": "a.py", "patch": PATCH},
-                 {"filename": "b.py", "patch": PATCH * 50}, {"filename": "img.png"}]
+        files = [
+            {"filename": "uv.lock", "patch": PATCH},
+            {"filename": "a.py", "patch": PATCH},
+            {"filename": "b.py", "patch": PATCH * 50},
+            {"filename": "img.png"},
+        ]
         diff, notes = build_diff(files, ["*.lock"], max_chars=500)
         self.assertIn("a.py", diff)
         self.assertNotIn("uv.lock", diff)

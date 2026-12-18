@@ -43,7 +43,7 @@ class Foundry:
         self._openai = None
         self._anthropic: AsyncAnthropicFoundry | None = None
 
-    async def __aenter__(self) -> "Foundry":
+    async def __aenter__(self) -> Foundry:
         self._project = AIProjectClient(endpoint=self._endpoint, credential=self._credential)
         self._openai = self._project.get_openai_client()
         return self

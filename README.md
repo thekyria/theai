@@ -144,6 +144,12 @@ az login && export FOUNDRY_PROJECT_ENDPOINT=https://<resource>.services.ai.azure
 git diff main > /tmp/pr.diff && python review.py --diff-file /tmp/pr.diff --print
 ```
 
+Repo checks (gitleaks, ruff, terraform fmt, actionlint, codespell), once per clone:
+
+```bash
+pip install pre-commit && pre-commit install
+```
+
 Offline tests (no Azure needed):
 
 ```bash
@@ -159,3 +165,12 @@ cd reviewer && python -m unittest discover tests
 - `reviewer/models.yaml`: default models and limits
 - `reviewer/infra/`: Terraform for the Foundry resource, deployments and OIDC identity
 - `.github/workflows/pr-review.yml`: the reusable workflow
+
+## Development
+
+See [`AGENTS.md`](AGENTS.md) for conventions and [`SECURITY.md`](SECURITY.md) for reporting issues.
+Contribution guidelines come from [thekyria/.github](https://github.com/thekyria/.github).
+
+## License
+
+[MIT](LICENSE)
