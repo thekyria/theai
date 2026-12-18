@@ -1,6 +1,6 @@
-azure-ai-projects>=2.0.0
-azure-identity>=1.19
-aiohttp>=3.9          # async transport for azure-core
-anthropic>=0.75       # AsyncAnthropicFoundry, for Claude deployments
-httpx>=0.27           # GitHub REST calls
-pyyaml>=6.0
+azure-ai-projects>=2.12.0
+azure-identity>=1.27.1
+aiohttp>=3.14.5          # async transport for azure-core
+anthropic>=2.21.0       # AsyncAnthropicFoundry, for Claude deployments
+httpx>=0.29.0           # GitHub REST calls
+pyyaml>=6.0.5
