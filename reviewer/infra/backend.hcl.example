@@ -1,0 +1,6 @@
+# Copy to backend.hcl (git-ignored). Create the storage account once by hand; see README.md.
+resource_group_name  = "rg-tfstate"
+storage_account_name = "<globally-unique-name>"
+container_name       = "tfstate"
+key                  = "theai-reviewer.tfstate"
+use_azuread_auth     = true

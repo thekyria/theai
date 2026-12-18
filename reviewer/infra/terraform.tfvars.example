@@ -1,0 +1,24 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "eastus2"
+name_prefix     = "theai-reviewer" # Foundry subdomain, must be globally unique
+
+caller_repos = [
+  { repo = "thekyria/some-repo" },
+  { repo = "thekyria/other-repo", default_branch = "master" },
+]
+
+# Keys are deployment names; keep them equal to `deployment` in reviewer/models.yaml.
+# format / name / version are examples only: copy the exact values from each model's
+# Foundry catalog page (Deploy > code view) before applying.
+deployments = {
+  "gpt-reviewer" = { format = "OpenAI", name = "<catalog-model-name>", version = "<version>" }
+  "kimi-k3"      = { format = "<provider-format>", name = "<catalog-model-name>" }
+  # Claude may need its marketplace offer accepted first. If this fails, deploy
+  # claude-reviewer and claude-judge in the portal and remove them here.
+  "claude-reviewer" = { format = "Anthropic", name = "<catalog-model-name>" }
+  "claude-judge"    = { format = "Anthropic", name = "<catalog-model-name>" }
+  # "astra-6-3" = { ... }
+  # "neon"      = { ... }
+}

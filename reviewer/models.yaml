@@ -1,0 +1,40 @@
+# Default reviewer models. Callers can point the workflow's `models-config`
+# input at their own file with the same shape.
+#
+# deployment: the deployment name in your Foundry project (placeholders below;
+#             change them to match what you deploy).
+# api:        "responses" for OpenAI-compatible models (Kimi, GPT, most catalog
+#             models), "anthropic" for Claude deployments.
+# enabled:    set to false to skip a model without deleting it.
+
+reviewers:
+  - name: Kimi K3
+    deployment: kimi-k3
+    api: responses
+  - name: Claude
+    deployment: claude-reviewer
+    api: anthropic
+  - name: GPT
+    deployment: gpt-reviewer
+    api: responses
+  # TODO: confirm the API type and deployment name for these two.
+  - name: Astra 6.3
+    deployment: astra-6-3
+    api: responses
+  - name: Neon
+    deployment: neon
+    api: responses
+
+# Merges the reviews into one list. Best kept separate from the reviewers.
+judge:
+  name: Claude (judge)
+  deployment: claude-judge
+  api: anthropic
+  max_output_tokens: 12000
+
+# Rounds where disagreeing models see each other's reasoning (0, 1 or 2).
+debate_rounds: 1
+# Most issues sent into a debate round, highest severity first.
+max_contested: 15
+# Diff budget per review. Files past it are skipped and listed in the comment.
+max_diff_chars: 120000
