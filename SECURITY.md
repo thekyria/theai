@@ -32,4 +32,5 @@ expect. This is a one-person project, so a reply can take a couple of weeks.
   git-ignored. [gitleaks](https://github.com/gitleaks/gitleaks) scans in CI every commit that a
   push to `main` or a pull request against `main` adds (each merge commit's diff against every
   parent included) and, weekly, the full history, and also runs locally as a pre-commit hook.
+  Findings from pull request and full-history scans appear, redacted, in the Security tab.
 - CI rejects tracked binary files.
