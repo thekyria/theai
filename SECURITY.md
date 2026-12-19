@@ -29,7 +29,7 @@ expect. This is a one-person project, so a reply can take a couple of weeks.
 - **Untrusted model input and output.** Prompts tell models to treat the diff as data. Model
   output is escaped before posting, so it can't @-mention anyone or re-trigger the reviewer.
 - **Secrets stay out of the repo.** `.env`, `*.tfvars`, `backend.hcl` and Terraform state are
-  git-ignored. [gitleaks](https://github.com/gitleaks/gitleaks) scans in CI every commit a push
-  or pull request adds (each merge commit's diff against every parent included) and, weekly,
-  the full history, and also runs locally as a pre-commit hook.
+  git-ignored. [gitleaks](https://github.com/gitleaks/gitleaks) scans in CI every commit that a
+  push to `main` or a pull request against `main` adds (each merge commit's diff against every
+  parent included) and, weekly, the full history, and also runs locally as a pre-commit hook.
 - CI rejects tracked binary files.
