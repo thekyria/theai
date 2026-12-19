@@ -25,7 +25,9 @@ call it with `uses: thekyria/theai/.github/workflows/pr-review.yml@v1`. The repo
 ## Rules
 
 - **Never commit secrets** or real Azure IDs. `*.tfvars`, `backend.hcl`, `.env` and Terraform
-  state are git-ignored; keep it that way. gitleaks runs in CI and as a pre-commit hook.
+  state are git-ignored; keep it that way. gitleaks runs in CI and as a pre-commit hook. To
+  bump it, change `GITLEAKS_VERSION` and `GITLEAKS_SHA256` (from the release's checksums file)
+  in `.github/workflows/gitleaks.yml` together with the `rev` in `.pre-commit-config.yaml`.
 - **Auth is OIDC only** (`DefaultAzureCredential`). Don't add API keys or client secrets.
 - **Keep the comment trigger gated** on `author_association` in OWNER/MEMBER/COLLABORATOR, both
   in the caller example and in `pr-review.yml`.

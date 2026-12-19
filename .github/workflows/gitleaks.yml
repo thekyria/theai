@@ -67,5 +67,17 @@ jobs:
             *)
               range="" ;;
           esac
+          if [ -n "$range" ]; then
+            # gitleaks reports "no leaks found" even when git log fails, so
+            # make sure both ends of the range exist before scanning.
+            for c in "${range%%..*}" "${range##*..}"; do
+              git cat-file -e "${c}^{commit}" \
+                || { echo "::error::Commit ${c} not found"; exit 1; }
+            done
+            log_opts="-m ${range}"
+          else
+            # No trailing space: an empty argument makes git log fail.
+            log_opts="-m --full-history --all"
+          fi
           echo "Scanning: ${range:-full history}"
-          ./gitleaks git --redact --verbose --log-opts="-m ${range}" .
+          ./gitleaks git --redact --verbose --log-opts="${log_opts}" .
